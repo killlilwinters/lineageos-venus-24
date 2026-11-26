@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="killlilwinters" fetch="https://github.com/killlilwinters" />
+
+  <!-- Device trees (LLM-assisted LineageOS 24.0 forks) -->
+  <project path="device/xiaomi/venus"
+           name="android_device_xiaomi_venus"
+           remote="killlilwinters"
+           revision="lineage-24.0" />
+  <project path="device/xiaomi/sm8350-common"
+           name="android_device_xiaomi_sm8350-common"
+           remote="killlilwinters"
+           revision="lineage-24.0" />
+
+  <!-- Kernel (LLM-assisted LineageOS 24.0 fork) -->
+  <project path="kernel/xiaomi/sm8350"
+           name="android_kernel_xiaomi_sm8350"
+           remote="killlilwinters"
+           revision="lineage-24.0" />
+
+  <!-- Proprietary vendor blobs (LLM-assisted LineageOS 24.0 forks) -->
+  <project path="vendor/xiaomi/venus"
+           name="proprietary_vendor_xiaomi_venus"
+           remote="killlilwinters"
+           revision="lineage-24.0" />
+  <project path="vendor/xiaomi/sm8350-common"
+           name="proprietary_vendor_xiaomi_sm8350-common"
+           remote="killlilwinters"
+           revision="lineage-24.0" />
+
+  <!-- Upstream Xiaomi hardware HALs -->
+  <project path="hardware/xiaomi"
+           name="LineageOS/android_hardware_xiaomi"
+           remote="github"
+           revision="lineage-24.0" />
+</manifest>

@@ -1,0 +1,93 @@
+# LineageOS 24.0 (Android 17) for Xiaomi Mi 11 (`venus`) — LLM-Assisted Fork
+
+> **Disclosure:** This is an **LLM-assisted** build configuration and patch stack for **LineageOS 24.0 (Android 17)** on the **Xiaomi Mi 11 (`venus`)**. All custom patches authored in these forks are tagged with `Assisted-by: LLM`, and upstream/community cherry-picks retain their original authors and commit metadata.
+>
+> **Goal:** Fix longstanding daily-driver audio, auto-brightness, and Wi-Fi 6 bugs on `venus` cleanly at the source level, validate them on real hardware, and contribute proven fixes upstream to official LineageOS where appropriate.
+
+---
+
+## Included Fixes
+
+| Issue / Area | Problem | Fix & Commit(s) | Status |
+| :--- | :--- | :--- | :--- |
+| **VoIP Call Clicking Loop** (LineageOS #114) | Incoming notifications or secondary sounds during an active VoIP call cause a repetitive open/close clicking loop because `voip_rx` holds `AUDIO_OUTPUT_FLAG_DIRECT` (exclusive `DirectOutputThread`). | Drop `AUDIO_OUTPUT_FLAG_DIRECT` from `voip_rx` in both `audio_policy_configuration.xml` and `audio_io_policy.conf` (keeps `AUDIO_OUTPUT_FLAG_VOIP_RX`, `app_type 69946`, and `echo-reference-voip` with zero ADSP errors).<br>• [`android_device_xiaomi_sm8350-common@cef99a5`](https://github.com/killlilwinters/android_device_xiaomi_sm8350-common/commit/cef99a56ed5c540b655b88b8d3b1913c83c07bd8) | Hardware-verified on `venus` (LOS 23.2), ported to `lineage-24.0` |
+| **Auto-Brightness Drift / Failure** (LineageOS #115) | Stock `citsensorservice@1.1` breaks or stalls panel backlight / refresh-rate compensation to the SSC under-display ambient light sensor. | Cherry-pick Arian's open-source `sensor-notifier` replacement (already `Assisted-by: LLM`) and drop the obsolete `citsensorservice` & `libmisight` blobs from vendor.<br>• [`android_device_xiaomi_sm8350-common@ca16f66`](https://github.com/killlilwinters/android_device_xiaomi_sm8350-common/commit/ca16f661a6a9e3992b077132c693cbe21b40bfeb)<br>• [`proprietary_vendor_xiaomi_sm8350-common@8188833`](https://github.com/killlilwinters/proprietary_vendor_xiaomi_sm8350-common/commit/81888333e5ac65810b3bfad0d60c490ff9da25af) | Ready for `lineage-24.0` build test |
+| **Microphone 93.75 Hz Buzzing** (LineageOS #116) | The top stereo speaker (`+18 dB RCV AMP PCM Gain`) shares hardware with the Elliptic Labs ultrasonic proximity emitter (`93.75 Hz` frame rate), leaking an audible buzz into the microphones whenever loudspeaker + proximity run concurrently. | Empty `<path name="ultrasound-suspend">` (prevents `ultrasound_resume_usecase` from resetting `Ultrasound Suspend` back to `0`) and set `Ultrasound Suspend=1` in `speaker` and `speaker-mono-2`, plus matching `extract-files.py` fixup.<br>• [`proprietary_vendor_xiaomi_venus@506f825`](https://github.com/killlilwinters/proprietary_vendor_xiaomi_venus/commit/506f8258bcadbf3a974bfffde0697bb26acee159)<br>• [`android_device_xiaomi_venus@fbf46c1`](https://github.com/killlilwinters/android_device_xiaomi_venus/commit/fbf46c1d6e6d9948a010be6a9659869deedbb010) | Hardware-verified on `venus` (LOS 23.2), ported to `lineage-24.0` |
+| **Wi-Fi 6 Downgrade to Wi-Fi 5** (LineageOS #117) | Qualcomm's 2020 regulatory DB (`reg_db.c`) and Xiaomi's QCA6490 `regdb_xiaomi.bin` firmware hardcode `REGULATORY_PHYMODE_NO11AX` for `BY`, `RU`, and `UA`, forcing 802.11ax down to 802.11ac once the country code updates. | Clear `REGULATORY_PHYMODE_NO11AX` in `reg_db.c` and mask `& ~REGULATORY_PHYMODE_NO11AX` on firmware `phybitmap` propagation in `reg_build_chan_list.c` (preserves all allowed channels, DFS, and TX power limits).<br>• [`android_kernel_xiaomi_sm8350@8709c88`](https://github.com/killlilwinters/android_kernel_xiaomi_sm8350/commit/8709c88556569378aeda7c817032a97fe44a38b6) | Ready for `lineage-24.0` build test |
+| **Audio HAL / Hotword Bind Mount** (Bonus) | `sound_trigger.primary.lahaina` `dlopen()`s the unused source-built `audio.primary.lahaina.so` instead of `audio.primary.venus.so`, breaking screen-off hotword capture registration. | Cherry-pick imnotnoa's bind mount of `audio.primary.${ro.hardware.audio.primary}.so` over `audio.primary.lahaina.so`.<br>• [`android_device_xiaomi_sm8350-common@67fc903`](https://github.com/killlilwinters/android_device_xiaomi_sm8350-common/commit/67fc90330456727cdca484e4aab1af9412584022) | Ready for `lineage-24.0` build test |
+
+### Known Tradeoffs
+- **#116 (Ultrasonic Proximity):** Proximity detection is intentionally paused *only while the loudspeaker is actively outputting audio* (at `+18 dB RCV AMP PCM Gain`) and automatically resumes once the speaker enters standby. Earpiece calls (`handset`) are unaffected and keep full proximity detection.
+
+---
+
+## Forked Repositories (`lineage-24.0` branch)
+
+1. [`killlilwinters/android_device_xiaomi_venus`](https://github.com/killlilwinters/android_device_xiaomi_venus)
+2. [`killlilwinters/android_device_xiaomi_sm8350-common`](https://github.com/killlilwinters/android_device_xiaomi_sm8350-common)
+3. [`killlilwinters/android_kernel_xiaomi_sm8350`](https://github.com/killlilwinters/android_kernel_xiaomi_sm8350)
+4. [`killlilwinters/proprietary_vendor_xiaomi_venus`](https://github.com/killlilwinters/proprietary_vendor_xiaomi_venus)
+5. [`killlilwinters/proprietary_vendor_xiaomi_sm8350-common`](https://github.com/killlilwinters/proprietary_vendor_xiaomi_sm8350-common)
+
+Upstream (unchanged):
+- [`LineageOS/android_hardware_xiaomi`](https://github.com/LineageOS/android_hardware_xiaomi) (`lineage-24.0`)
+
+---
+
+## Building on Linux or Windows WSL2 (Ubuntu 24.04)
+
+> **Requirements:** ~350–400 GB free on a fast ext4 volume (e.g. NVMe SSD mounted into WSL2 — **do not build on `/mnt/c` NTFS**), 32 GB+ RAM (plus swap/zram if needed), and standard LineageOS build packages.
+
+### 1. Install build prerequisites (Ubuntu 24.04)
+```bash
+sudo apt update && sudo apt install -y \
+  bc bison build-essential ccache curl flex g++-multilib gcc-multilib git \
+  git-lfs gnupg gperf imagemagick lib32readline-dev lib32z1-dev libelf-dev \
+  liblz4-tool libncurses6 libssl-dev libxml2 libxml2-utils lzop pngcrush \
+  python3 python3-pip rsync schedtool squashfs-tools xsltproc zip zlib1g-dev
+
+mkdir -p ~/bin
+curl -s https://storage.googleapis.com/git-repo-downloads/repo -o ~/bin/repo
+chmod a+x ~/bin/repo
+export PATH="$HOME/bin:$PATH"
+```
+
+### 2. Initialize LineageOS 24.0 and add the local manifest
+```bash
+mkdir -p ~/android/lineage-24.0 && cd ~/android/lineage-24.0
+
+repo init -u https://github.com/LineageOS/android.git -b lineage-24.0 --git-lfs --depth=1
+
+mkdir -p .repo/local_manifests
+curl -sSL https://raw.githubusercontent.com/killlilwinters/lineageos-venus-24/main/local_manifests/venus.xml \
+  -o .repo/local_manifests/venus.xml
+
+repo sync -c --no-clone-bundle --no-tags -j$(nproc)
+```
+
+### 3. Enable `ccache` & generate signing keys (recommended for clean OTA upgrades)
+```bash
+export USE_CCACHE=1
+export CCACHE_EXEC=/usr/bin/ccache
+ccache -M 50G
+
+# Follow https://wiki.lineageos.org/signing_builds to generate ~/.android-certs
+```
+
+### 4. Build
+```bash
+source build/envsetup.sh
+breakfast venus
+mka target-files-package otatools
+# Or for an unsigned quick test build:
+# brunch venus
+```
+
+---
+
+## Flashing Notes
+- Because LineageOS 24.0 upgrades Android major versions (from 23.x / Android 16 to 24.0 / Android 17) and uses custom signing keys if you sign your build, follow the [LineageOS `venus` installation / upgrade instructions](https://wiki.lineageos.org/devices/venus/):
+  1. Back up your data first.
+  2. Flash the newly built `boot.img`, `dtbo.img`, and `vendor_boot.img` from `out/target/product/venus/`.
+  3. Sideload the built `lineage-24.0-*-venus.zip` (and MindTheGapps for Android 17 if desired) in Lineage Recovery.
+  4. Reboot and verify all fixes (VoIP + notification audio, speaker + mic 93.75 Hz test, auto-brightness, Wi-Fi 6 in `UA`, and hotword).
