@@ -39,7 +39,9 @@ Upstream (unchanged):
 
 ## Building on Linux or Windows WSL2 (Ubuntu 24.04)
 
-> **Requirements:** ~350–400 GB free on a fast ext4 volume (e.g. NVMe SSD mounted into WSL2 — **do not build on `/mnt/c` NTFS**), 32 GB+ RAM (plus swap/zram if needed), and standard LineageOS build packages.
+> **Requirements:** ~350–400 GB free on a fast native `ext4` volume (**never build on `/mnt/c` or `/mnt/d` NTFS**), 32 GB+ RAM (with swap/zram for peak linker & Java/R8 steps), and standard LineageOS build packages.
+>
+> **Optional WSL2 tip:** Configure `%USERPROFILE%\.wslconfig` with enough memory/swap (e.g. `memory=26GB`, `swap=24GB` on a 32 GB host). If you want to keep WSL2 off `C:`, you can set `swapFile=<DRIVE>:\\wsl\\swap.vhdx` in `.wslconfig` and move your distro with `wsl --manage Ubuntu-24.04 --move <DRIVE>:\wsl\ubuntu`.
 
 ### 1. Install build prerequisites (Ubuntu 24.04)
 ```bash
@@ -48,6 +50,10 @@ sudo apt update && sudo apt install -y \
   git-lfs gnupg gperf imagemagick lib32readline-dev lib32z1-dev libelf-dev \
   liblz4-tool libncurses6 libssl-dev libxml2 libxml2-utils lzop pngcrush \
   python3 python3-pip rsync schedtool squashfs-tools xsltproc zip zlib1g-dev
+
+git lfs install
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
 
 mkdir -p ~/bin
 curl -s https://storage.googleapis.com/git-repo-downloads/repo -o ~/bin/repo
@@ -66,24 +72,36 @@ curl -sSL https://raw.githubusercontent.com/killlilwinters/lineageos-venus-24/ma
   -o .repo/local_manifests/venus.xml
 
 repo sync -c --no-clone-bundle --no-tags -j$(nproc)
+
+# Verify Git LFS pulled real Xiaomi firmware binaries (must NOT say ASCII text):
+file vendor/xiaomi/venus/radio/xbl.img
 ```
 
-### 3. Enable `ccache` & generate signing keys (recommended for clean OTA upgrades)
+### 3. Enable `ccache` & configure private signing keys (`release-keys`)
 ```bash
 export USE_CCACHE=1
 export CCACHE_EXEC=/usr/bin/ccache
 ccache -M 50G
 
-# Follow https://wiki.lineageos.org/signing_builds to generate ~/.android-certs
+# Follow https://wiki.lineageos.org/signing_builds to generate your private keys
+# under vendor/lineage-priv/keys (or ~/.android-certs).
+# Back up your keys privately — NEVER commit them to GitHub!
 ```
 
-### 4. Build
+### 4. Build (`userdebug` + `release-keys`, matching official LineageOS)
 ```bash
 source build/envsetup.sh
 breakfast venus
-mka target-files-package otatools
-# Or for an unsigned quick test build:
-# brunch venus
+
+# When vendor/lineage-priv/keys is configured, brunch automatically produces
+# a signed release-keys OTA zip + signed boot/dtbo/vendor_boot images:
+brunch venus
+
+# Deliverables will be in:
+#   $OUT/lineage-24.0-*-venus.zip
+#   $OUT/boot.img
+#   $OUT/dtbo.img
+#   $OUT/vendor_boot.img
 ```
 
 ---
