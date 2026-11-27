@@ -28,6 +28,14 @@
            remote="killlilwinters"
            revision="lineage-24.0" />
 
+  <!-- Framework overrides (CameraProviderExtension for adjustable torch brightness) -->
+  <remove-project name="LineageOS/android_frameworks_av" />
+  <project path="frameworks/av"
+           name="android_frameworks_av"
+           remote="killlilwinters"
+           revision="lineage-24.0"
+           groups="pdk,sysui-studio" />
+
   <!-- Upstream Xiaomi hardware HALs -->
   <project path="hardware/xiaomi"
            name="LineageOS/android_hardware_xiaomi"
