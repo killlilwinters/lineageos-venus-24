@@ -6,7 +6,12 @@
 
 ---
 
-## Included Fixes
+<a id="included-fixes"></a>
+## Included Fixes Since Official LineageOS 23.2 (`20261125`)
+
+**Baseline:** the latest official LineageOS build for `venus` when this fork's first build was made: **LineageOS 23.2 (Android 16), official nightly `lineage-23.2-20261125-nightly-venus-signed.zip`** ([download.lineageos.org/devices/venus](https://download.lineageos.org/devices/venus/builds)).
+
+This fork builds on the LineageOS team's work. It builds LineageOS 24.0 (Android 17) from source for `venus` and adds the fixes below on top of what that official build provides.
 
 | Issue / Area | Problem | Fix & Commit(s) | AI Models | Status |
 | :--- | :--- | :--- | :--- | :--- |
