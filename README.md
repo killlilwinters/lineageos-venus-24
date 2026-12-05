@@ -133,3 +133,12 @@ brunch venus
   - **No repartitioning needed:** `venus` uses an 8.50 GiB Virtual A/B Dynamic `super` partition, and MindTheGapps 17 fits comfortably.
   - **Verify LFS blobs:** after `repo sync --git-lfs`, check that `file vendor/xiaomi/venus/radio/xbl.img` reports a real binary, not a 132-byte Git LFS pointer text file.
   - **Signing-key + major-version jump:** moving from official LineageOS 23.2 to self-signed LineageOS 24.0 changes signing keys *and* the Android major version. Back up first and Format Data (or use LineageOS's key-migration script), and sideload MindTheGapps 17 after rebooting to recovery *before* first boot.
+
+---
+
+## Camera / GCam Video Recording Notes
+
+- **BSG GCam (e.g. `MGC_8.6.263_A11_V14a`) & GCam 8.x washed-out / gray blacks fix:**
+  - Google Camera 8.x's custom `MediaCodec` video path configures the encoder with `COLOR_RANGE_FULL` (`full_range=1`), while Xiaomi's `venus` camera HAL outputs standard limited-range (`16–235`) BT.709 YUV. This mismatch causes video players to render pure black as dark gray.
+  - **Fix in BSG GCam:** Open **Settings → Developer Settings**, search for **`camcorder.codec_video`**, and turn it **OFF** (keep **`camcorder.use_bt709`** **ON**), then force-close and reopen the app. This switches regular video recording to Android's standard `MediaRecorder` path and produces clean limited-range BT.709 (`colr nclx 1/1/1, full_range=0`) with proper blacks.
+  - **Video EIS Session IDs:** Keep the Video Session ID at default (relying on hardware OIS). Standard Qualcomm EIS OpModes (`32772`/`0x8004`, `61444`/`0xF004`, `61448`/`0xF008`) are gated off on `venus` without Xiaomi's stock camera stack, and Xiaomi's private EIS OpModes (`32781`/`0x800D`, `32783`/`0x800F`) crash the camera provider on record.
