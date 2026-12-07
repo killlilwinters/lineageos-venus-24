@@ -34,7 +34,7 @@ This fork builds on the LineageOS team's work. It builds LineageOS 24.0 (Android
 
 ### Known Tradeoffs
 - **#116 (Ultrasonic Proximity):** Proximity detection is paused for as long as the **loudspeaker route is open**, not only while sound is audible. It resumes once the audio HAL puts the speaker into standby and `RCV AMP PCM Gain` drops back to `0`, which typically takes a few seconds after the last sound ends.
-  - **Unaffected:** earpiece calls (`handset`), raising the phone to your ear *before* playback starts (e.g. Telegram Raise to Listen / Raise to Speak from idle), and pocket detection while nothing plays through the loudspeaker.
+  - **Unaffected:** earpiece calls (`handset`) and raising the phone to your ear *before* playback starts (e.g. Telegram Raise to Listen / Raise to Speak from idle).
   - **Affected:** raising the phone to your ear *while* audio is already playing through the loudspeaker (e.g. to switch a voice note from loudspeaker to earpiece mid-playback) is not detected until the speaker goes idle.
   - Compensating the ultrasound level instead of suspending it (`Ultrasound Speaker Scaling` / `ESCPT_COMPONENT_GAIN_CHANGE`) is undocumented and unused by Xiaomi's stock configuration, so it is not attempted.
 - **Thermal profile:** The v3 config is deliberately *not* looser than stock at `>= 39°C`; it only removes the `< 35°C` nerf, the hotplug trap, and the Wi-Fi blind spot. `[MONITOR-CCC]` (`50°C`) remains as a last-resort melt parachute, so a sustained `>= 50°C` board temperature will still hotplug `cpu4..7`.
