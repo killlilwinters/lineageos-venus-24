@@ -36,6 +36,14 @@
            revision="lineage-24.0"
            groups="pdk,sysui-studio" />
 
+  <!-- Framework overrides (SDR dimming during HDR on HIDL composers) -->
+  <remove-project name="LineageOS/android_frameworks_native" />
+  <project path="frameworks/native"
+           name="android_frameworks_native"
+           remote="killlilwinters"
+           revision="lineage-24.0"
+           groups="pdk,sysui-studio" />
+
   <!-- Upstream Xiaomi hardware HALs -->
   <project path="hardware/xiaomi"
            name="LineageOS/android_hardware_xiaomi"
