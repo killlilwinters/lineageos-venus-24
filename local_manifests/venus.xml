@@ -44,6 +44,14 @@
            revision="lineage-24.0"
            groups="pdk,sysui-studio" />
 
+  <!-- Vibrator HAL (composition primitives for the AW8697 of the Mi 11) -->
+  <remove-project name="LineageOS/android_vendor_qcom_opensource_vibrator" />
+  <project path="vendor/qcom/opensource/vibrator"
+           name="android_vendor_qcom_opensource_vibrator"
+           remote="killlilwinters"
+           revision="lineage-24.0"
+           groups="qcom,kaanapali-vendor" />
+
   <!-- Upstream Xiaomi hardware HALs -->
   <project path="hardware/xiaomi"
            name="LineageOS/android_hardware_xiaomi"
