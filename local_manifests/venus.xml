@@ -36,7 +36,7 @@
            revision="lineage-24.0"
            groups="pdk,sysui-studio" />
 
-  <!-- Framework overrides (SDR dimming during HDR on HIDL composers) -->
+  <!-- Framework overrides (SDR dimming during HDR on HIDL composers, camera preview range) -->
   <remove-project name="LineageOS/android_frameworks_native" />
   <project path="frameworks/native"
            name="android_frameworks_native"
